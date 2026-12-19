@@ -1,0 +1,63 @@
+created:
+    - app/Http/Controllers/RoomController.php
+    - app/Http/Controllers/TrainingTypeController.php
+    - app/Http/Controllers/TrainingSessionController.php
+    - app/Http/Controllers/BookingController.php
+    - app/Http/Controllers/Api/TrainingSessionController.php
+    - database/factories/RoomFactory.php
+    - database/factories/TrainingTypeFactory.php
+    - database/factories/TrainingSessionFactory.php
+    - database/factories/BookingFactory.php
+    - database/migrations/2026_12_19_153502_create_rooms_table.php
+    - database/migrations/2026_12_19_153503_create_training_types_table.php
+    - database/migrations/2026_12_19_153504_create_training_sessions_table.php
+    - database/migrations/2026_12_19_153505_create_bookings_table.php
+    - app/Models/Room.php
+    - app/Models/TrainingType.php
+    - app/Models/TrainingSession.php
+    - app/Models/Booking.php
+    - database/seeders/RoomSeeder.php
+    - database/seeders/TrainingTypeSeeder.php
+    - database/seeders/TrainingSessionSeeder.php
+    - database/seeders/BookingSeeder.php
+    - tests/Feature/Http/Controllers/RoomControllerTest.php
+    - tests/Feature/Http/Controllers/TrainingTypeControllerTest.php
+    - tests/Feature/Http/Controllers/TrainingSessionControllerTest.php
+    - tests/Feature/Http/Controllers/BookingControllerTest.php
+    - tests/Feature/Http/Controllers/Api/TrainingSessionControllerTest.php
+    - app/Http/Requests/RoomStoreRequest.php
+    - app/Http/Requests/RoomUpdateRequest.php
+    - app/Http/Requests/TrainingTypeStoreRequest.php
+    - app/Http/Requests/TrainingTypeUpdateRequest.php
+    - app/Http/Requests/TrainingSessionStoreRequest.php
+    - app/Http/Requests/TrainingSessionUpdateRequest.php
+    - app/Http/Requests/BookingStoreRequest.php
+    - app/Http/Requests/BookingUpdateRequest.php
+    - app/Http/Requests/Api/TrainingSessionStoreRequest.php
+    - app/Http/Requests/Api/TrainingSessionUpdateRequest.php
+    - app/Http/Resources/Api/TrainingSessionCollection.php
+    - app/Http/Resources/Api/TrainingSessionResource.php
+    - resources/views/room/index.blade.php
+    - resources/views/room/create.blade.php
+    - resources/views/room/show.blade.php
+    - resources/views/room/edit.blade.php
+    - resources/views/trainingType/index.blade.php
+    - resources/views/trainingType/create.blade.php
+    - resources/views/trainingType/show.blade.php
+    - resources/views/trainingType/edit.blade.php
+    - resources/views/trainingSession/index.blade.php
+    - resources/views/trainingSession/create.blade.php
+    - resources/views/trainingSession/show.blade.php
+    - resources/views/trainingSession/edit.blade.php
+    - resources/views/booking/index.blade.php
+    - resources/views/booking/create.blade.php
+    - resources/views/booking/show.blade.php
+    - resources/views/booking/edit.blade.php
+updated:
+    - routes/api.php
+    - routes/web.php
+models:
+    Room: { name: 'string:100 unique', capacity: unsignedSmallInteger, description: 'text nullable', relationships: { hasMany: TrainingSession } }
+    TrainingType: { name: 'string:100 unique', description: 'text nullable', relationships: { hasMany: TrainingSession } }
+    TrainingSession: { training_type_id: 'id foreign', room_id: 'id foreign', trainer_id: 'id foreign:users', starts_at: datetime, ends_at: datetime, capacity: unsignedSmallInteger, relationships: { hasMany: Booking } }
+    Booking: { user_id: 'id foreign', training_session_id: 'id foreign onDelete:cascade', status: 'enum:active,cancelled,attended,no_show default:active', cancelled_at: 'timestamp nullable' }
