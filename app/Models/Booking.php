@@ -10,6 +10,22 @@ class Booking extends Model
 {
     use HasFactory;
 
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUS_ATTENDED = 'attended';
+
+    public const STATUS_NO_SHOW = 'no_show';
+
+    /** Nazivi statusa za prikaz u korisničkom interfejsu. */
+    public const STATUS_LABELS = [
+        self::STATUS_ACTIVE => 'Aktivna',
+        self::STATUS_CANCELLED => 'Otkazana',
+        self::STATUS_ATTENDED => 'Prisustvovao',
+        self::STATUS_NO_SHOW => 'Nije došao',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -23,6 +39,15 @@ class Booking extends Model
     ];
 
     /**
+     * Podrazumevane vrednosti atributa.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => self::STATUS_ACTIVE,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -33,7 +58,7 @@ class Booking extends Model
             'id' => 'integer',
             'user_id' => 'integer',
             'training_session_id' => 'integer',
-            'cancelled_at' => 'timestamp',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -45,5 +70,15 @@ class Booking extends Model
     public function trainingSession(): BelongsTo
     {
         return $this->belongsTo(TrainingSession::class);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
     }
 }

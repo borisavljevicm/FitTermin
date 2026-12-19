@@ -7,11 +7,18 @@ use Illuminate\Database\Seeder;
 
 class TrainingTypeSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        TrainingType::factory()->count(5)->create();
+        $types = [
+            ['name' => 'Joga', 'description' => 'Vežbe disanja, istezanja i ravnoteže. Pogodno za sve nivoe.'],
+            ['name' => 'Pilates', 'description' => 'Jačanje dubokih mišića trupa i pravilno držanje tela.'],
+            ['name' => 'HIIT', 'description' => 'Intervalni trening visokog intenziteta, 45 minuta.'],
+            ['name' => 'Spinning', 'description' => 'Grupna vožnja sobnog bicikla uz muziku.'],
+            ['name' => 'Funkcionalni trening', 'description' => 'Vežbe sa sopstvenom težinom i rekvizitima.'],
+        ];
+
+        foreach ($types as $type) {
+            TrainingType::create($type);
+        }
     }
 }

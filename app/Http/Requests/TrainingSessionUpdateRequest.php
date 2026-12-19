@@ -2,30 +2,20 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-class TrainingSessionUpdateRequest extends FormRequest
+/**
+ * Ista pravila kao pri kreiranju, osim što termin pri izmeni ne mora biti u budućnosti
+ * (npr. trener ispravlja salu za termin koji je već počeo).
+ */
+class TrainingSessionUpdateRequest extends TrainingSessionStoreRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      */
     public function rules(): array
     {
-        return [
-            'training_type_id' => ['required', 'integer', 'exists:training_types,id'],
-            'room_id' => ['required', 'integer', 'exists:rooms,id'],
-            'trainer_id' => ['required', 'integer', 'exists:users,id'],
-            'starts_at' => ['required'],
-            'ends_at' => ['required'],
-            'capacity' => ['required', 'integer', 'gt:0'],
-        ];
+        $rules = parent::rules();
+        $rules['starts_at'] = ['required', 'date'];
+
+        return $rules;
     }
 }

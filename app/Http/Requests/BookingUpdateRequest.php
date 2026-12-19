@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Booking;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BookingUpdateRequest extends FormRequest
 {
@@ -15,15 +17,12 @@ class BookingUpdateRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Trener evidentira prisustvo: dozvoljeni su samo statusi "attended" i "no_show".
      */
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'training_session_id' => ['required', 'integer', 'exists:training_sessions,id'],
-            'status' => ['required', 'in:active,cancelled,attended,no_show'],
-            'cancelled_at' => ['nullable'],
+            'status' => ['required', Rule::in([Booking::STATUS_ATTENDED, Booking::STATUS_NO_SHOW])],
         ];
     }
 }

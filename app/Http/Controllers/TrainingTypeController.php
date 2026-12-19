@@ -5,60 +5,65 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TrainingTypeStoreRequest;
 use App\Http\Requests\TrainingTypeUpdateRequest;
 use App\Models\TrainingType;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TrainingTypeController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): View
     {
-        $trainingTypes = TrainingType::all();
+        $trainingTypes = TrainingType::withCount('trainingSessions')->orderBy('name')->get();
 
         return view('trainingType.index', [
             'trainingTypes' => $trainingTypes,
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(): View
     {
         return view('trainingType.create');
     }
 
-    public function store(TrainingTypeStoreRequest $request): Response
+    public function store(TrainingTypeStoreRequest $request): RedirectResponse
     {
-        $trainingType = TrainingType::create($request->validated());
+        TrainingType::create($request->validated());
 
-        $request->session()->flash('trainingType.id', $trainingType->id);
-
-        return redirect()->route('trainingTypes.index');
+        return redirect()->route('training-types.index')->with('success', 'Tip treninga je sačuvan.');
     }
 
-    public function show(Request $request, TrainingType $trainingType): Response
+    public function show(TrainingType $trainingType): View
     {
+        $trainingType->loadCount('trainingSessions');
+
         return view('trainingType.show', [
             'trainingType' => $trainingType,
         ]);
     }
 
-    public function edit(Request $request, TrainingType $trainingType): Response
+    public function edit(TrainingType $trainingType): View
     {
         return view('trainingType.edit', [
             'trainingType' => $trainingType,
         ]);
     }
 
-    public function update(TrainingTypeUpdateRequest $request, TrainingType $trainingType): Response
+    public function update(TrainingTypeUpdateRequest $request, TrainingType $trainingType): RedirectResponse
     {
         $trainingType->update($request->validated());
 
-        $request->session()->flash('trainingType.id', $trainingType->id);
-
-        return redirect()->route('trainingTypes.index');
+        return redirect()->route('training-types.index')->with('success', 'Tip treninga je izmenjen.');
     }
 
-    public function destroy(Request $request, TrainingType $trainingType): Response
+    public function destroy(TrainingType $trainingType): RedirectResponse
     {
+        // Tip koji ima termine ne sme da se obriše (restrict).
+        if ($trainingType->trainingSessions()->exists()) {
+            return redirect()->route('training-types.index')
+                ->with('error', 'Tip treninga ne može da se obriše jer postoje termini tog tipa.');
+        }
+
         $trainingType->delete();
 
-        return redirect()->route('trainingTypes.index');
+        return redirect()->route('training-types.index')->with('success', 'Tip treninga je obrisan.');
     }
 }

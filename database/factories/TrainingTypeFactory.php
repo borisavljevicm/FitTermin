@@ -12,8 +12,8 @@ class TrainingTypeFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'description' => fake()->text(),
+            'name' => 'Trening '.fake()->unique()->numberBetween(1, 100000),
+            'description' => fake()->sentence(),
         ];
     }
 }

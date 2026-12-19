@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TrainingTypeUpdateRequest extends FormRequest
 {
@@ -20,7 +21,7 @@ class TrainingTypeUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100', 'unique:training_types,name'],
+            'name' => ['required', 'string', 'max:100', Rule::unique('training_types', 'name')->ignore($this->route('training_type'))],
             'description' => ['nullable', 'string'],
         ];
     }

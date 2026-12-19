@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\BookingRules;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,6 +62,45 @@ class TrainingSession extends Model
 
     public function trainer(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'trainer_id');
+    }
+
+    /**
+     * R1: dodaje kolonu "booked_count" = broj rezervacija koje nisu otkazane.
+     */
+    public function scopeWithBookedCount(Builder $query): Builder
+    {
+        return $query->withCount([
+            'bookings as booked_count' => fn (Builder $q) => $q->where('status', '!=', Booking::STATUS_CANCELLED),
+        ]);
+    }
+
+    /**
+     * R1: učitava "booked_count" za već učitan termin.
+     */
+    public function loadBookedCount(): static
+    {
+        return $this->loadCount([
+            'bookings as booked_count' => fn (Builder $q) => $q->where('status', '!=', Booking::STATUS_CANCELLED),
+        ]);
+    }
+
+    /**
+     * Broj zauzetih mesta (koristi booked_count ako je već učitan).
+     */
+    public function bookedCount(): int
+    {
+        return $this->booked_count
+            ?? $this->bookings()->where('status', '!=', Booking::STATUS_CANCELLED)->count();
+    }
+
+    public function availableSpots(): int
+    {
+        return BookingRules::availableSpots($this->capacity, $this->bookedCount());
+    }
+
+    public function isFull(): bool
+    {
+        return BookingRules::isFull($this->capacity, $this->bookedCount());
     }
 }

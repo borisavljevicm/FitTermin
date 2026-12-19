@@ -12,9 +12,9 @@ class RoomFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'capacity' => fake()->randomNumber(),
-            'description' => fake()->text(),
+            'name' => 'Sala '.fake()->unique()->numberBetween(1, 100000),
+            'capacity' => fake()->numberBetween(10, 30),
+            'description' => fake()->sentence(),
         ];
     }
 }
