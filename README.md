@@ -24,8 +24,8 @@ Ekstenzije proverite komandom `php -m`. Ako neka nedostaje, uključite je u `php
 ## 2. Preuzimanje projekta
 
 ```bash
-git clone https://github.com/[POPUNITI: korisnik]/fittermin.git
-cd fittermin
+git clone https://github.com/borisavljevicm/FitTermin.git
+cd FitTermin
 ```
 
 ## 3. Instaliranje zavisnosti
