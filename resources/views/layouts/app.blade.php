@@ -29,6 +29,22 @@
 
             <!-- Page Content -->
             <main>
+                {{-- Poruke o uspehu ili grešci posle akcije --}}
+                @if (session('success') || session('error'))
+                    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                        @if (session('success'))
+                            <div class="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800" role="status">
+                                {{ session('success') }}
+                            </div>
+                        @endif
+                        @if (session('error'))
+                            <div class="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-800" role="alert">
+                                {{ session('error') }}
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 {{ $slot }}
             </main>
         </div>
