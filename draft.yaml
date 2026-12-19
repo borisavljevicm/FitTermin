@@ -1,0 +1,43 @@
+models:
+  Room:
+    name: string:100 unique
+    capacity: unsignedSmallInteger
+    description: text nullable
+    relationships:
+      hasMany: TrainingSession
+
+  TrainingType:
+    name: string:100 unique
+    description: text nullable
+    relationships:
+      hasMany: TrainingSession
+
+  TrainingSession:
+    training_type_id: id foreign
+    room_id: id foreign
+    trainer_id: id foreign:users
+    starts_at: datetime
+    ends_at: datetime
+    capacity: unsignedSmallInteger
+    relationships:
+      hasMany: Booking
+
+  Booking:
+    user_id: id foreign
+    training_session_id: id foreign onDelete:cascade
+    status: enum:active,cancelled,attended,no_show default:active
+    cancelled_at: timestamp nullable
+
+seeders: Room, TrainingType, TrainingSession, Booking
+
+controllers:
+  Room:
+    resource: web
+  TrainingType:
+    resource: web
+  TrainingSession:
+    resource: web
+  Booking:
+    resource: web
+  Api\TrainingSession:
+    resource: api
