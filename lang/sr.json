@@ -1,4 +1,6 @@
 {
+    "(and :count more error)": "(i još :count greška)",
+    "(and :count more errors)": "(i još :count grešaka)",
     "A new verification link has been sent to the email address you provided during registration.": "Nova veza za potvrdu poslata je na adresu e-pošte koju ste uneli pri registraciji.",
     "A new verification link has been sent to your email address.": "Nova veza za potvrdu poslata je na vašu adresu e-pošte.",
     "Already registered?": "Već imate nalog?",
