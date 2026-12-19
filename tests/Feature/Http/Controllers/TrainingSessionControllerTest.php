@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\TrainingSessionController;
+use App\Http\Requests\TrainingSessionStoreRequest;
+use App\Http\Requests\TrainingSessionUpdateRequest;
 use App\Models\Room;
 use App\Models\Trainer;
 use App\Models\TrainingSession;
@@ -14,7 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\TrainingSessionController
+ * @see TrainingSessionController
  */
 final class TrainingSessionControllerTest extends TestCase
 {
@@ -32,7 +35,6 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertViewHas('trainingSessions', $trainingSessions);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -42,14 +44,13 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertViewIs('trainingSession.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\TrainingSessionController::class,
+            TrainingSessionController::class,
             'store',
-            \App\Http\Requests\TrainingSessionStoreRequest::class
+            TrainingSessionStoreRequest::class
         );
     }
 
@@ -87,7 +88,6 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertSessionHas('trainingSession.id', $trainingSession->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -99,7 +99,6 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertViewIs('trainingSession.show');
         $response->assertViewHas('trainingSession', $trainingSession);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -113,14 +112,13 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertViewHas('trainingSession', $trainingSession);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\TrainingSessionController::class,
+            TrainingSessionController::class,
             'update',
-            \App\Http\Requests\TrainingSessionUpdateRequest::class
+            TrainingSessionUpdateRequest::class
         );
     }
 
@@ -156,7 +154,6 @@ final class TrainingSessionControllerTest extends TestCase
         $this->assertEquals($ends_at, $trainingSession->ends_at);
         $this->assertEquals($capacity, $trainingSession->capacity);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\TrainingTypeController;
+use App\Http\Requests\TrainingTypeStoreRequest;
+use App\Http\Requests\TrainingTypeUpdateRequest;
 use App\Models\TrainingType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -10,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\TrainingTypeController
+ * @see TrainingTypeController
  */
 final class TrainingTypeControllerTest extends TestCase
 {
@@ -28,7 +31,6 @@ final class TrainingTypeControllerTest extends TestCase
         $response->assertViewHas('trainingTypes', $trainingTypes);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -38,14 +40,13 @@ final class TrainingTypeControllerTest extends TestCase
         $response->assertViewIs('trainingType.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\TrainingTypeController::class,
+            TrainingTypeController::class,
             'store',
-            \App\Http\Requests\TrainingTypeStoreRequest::class
+            TrainingTypeStoreRequest::class
         );
     }
 
@@ -68,7 +69,6 @@ final class TrainingTypeControllerTest extends TestCase
         $response->assertSessionHas('trainingType.id', $trainingType->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -80,7 +80,6 @@ final class TrainingTypeControllerTest extends TestCase
         $response->assertViewIs('trainingType.show');
         $response->assertViewHas('trainingType', $trainingType);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -94,14 +93,13 @@ final class TrainingTypeControllerTest extends TestCase
         $response->assertViewHas('trainingType', $trainingType);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\TrainingTypeController::class,
+            TrainingTypeController::class,
             'update',
-            \App\Http\Requests\TrainingTypeUpdateRequest::class
+            TrainingTypeUpdateRequest::class
         );
     }
 
@@ -122,7 +120,6 @@ final class TrainingTypeControllerTest extends TestCase
 
         $this->assertEquals($name, $trainingType->name);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void

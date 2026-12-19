@@ -10,10 +10,8 @@ use App\Http\Requests\TrainingSessionUpdateRequest;
 use App\Http\Resources\Api\TrainingSessionCollection;
 use App\Http\Resources\Api\TrainingSessionResource;
 use App\Models\TrainingSession;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\View\View;
 
 class TrainingSessionController extends Controller
 {

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained();
             $table->foreignId('training_session_id')->constrained()->cascadeOnDelete();
-            $table->enum('status', ["active","cancelled","attended","no_show"])->default('active');
+            $table->enum('status', ['active', 'cancelled', 'attended', 'no_show'])->default('active');
             $table->timestamp('cancelled_at')->nullable();
             $table->timestamps();
         });

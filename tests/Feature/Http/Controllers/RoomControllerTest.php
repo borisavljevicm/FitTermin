@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\RoomController;
+use App\Http\Requests\RoomStoreRequest;
+use App\Http\Requests\RoomUpdateRequest;
 use App\Models\Room;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -10,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\RoomController
+ * @see RoomController
  */
 final class RoomControllerTest extends TestCase
 {
@@ -28,7 +31,6 @@ final class RoomControllerTest extends TestCase
         $response->assertViewHas('rooms', $rooms);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -38,14 +40,13 @@ final class RoomControllerTest extends TestCase
         $response->assertViewIs('room.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\RoomController::class,
+            RoomController::class,
             'store',
-            \App\Http\Requests\RoomStoreRequest::class
+            RoomStoreRequest::class
         );
     }
 
@@ -71,7 +72,6 @@ final class RoomControllerTest extends TestCase
         $response->assertSessionHas('room.id', $room->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -83,7 +83,6 @@ final class RoomControllerTest extends TestCase
         $response->assertViewIs('room.show');
         $response->assertViewHas('room', $room);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -97,14 +96,13 @@ final class RoomControllerTest extends TestCase
         $response->assertViewHas('room', $room);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\RoomController::class,
+            RoomController::class,
             'update',
-            \App\Http\Requests\RoomUpdateRequest::class
+            RoomUpdateRequest::class
         );
     }
 
@@ -128,7 +126,6 @@ final class RoomControllerTest extends TestCase
         $this->assertEquals($name, $room->name);
         $this->assertEquals($capacity, $room->capacity);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void

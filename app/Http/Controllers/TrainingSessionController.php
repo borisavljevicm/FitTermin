@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TrainingSessionStoreRequest;
 use App\Http\Requests\TrainingSessionUpdateRequest;
 use App\Models\TrainingSession;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class TrainingSessionController extends Controller
 {

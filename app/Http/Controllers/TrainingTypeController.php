@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TrainingTypeStoreRequest;
 use App\Http\Requests\TrainingTypeUpdateRequest;
 use App\Models\TrainingType;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class TrainingTypeController extends Controller
 {

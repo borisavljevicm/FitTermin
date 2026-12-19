@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\TrainingSessionController;
+use App\Http\Requests\Api\TrainingSessionStoreRequest;
+use App\Http\Requests\Api\TrainingSessionUpdateRequest;
 use App\Models\Room;
 use App\Models\Trainer;
 use App\Models\TrainingSession;
@@ -14,7 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\Api\TrainingSessionController
+ * @see TrainingSessionController
  */
 final class TrainingSessionControllerTest extends TestCase
 {
@@ -31,14 +34,13 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertJsonStructure([]);
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\Api\TrainingSessionController::class,
+            TrainingSessionController::class,
             'store',
-            \App\Http\Requests\Api\TrainingSessionStoreRequest::class
+            TrainingSessionStoreRequest::class
         );
     }
 
@@ -76,7 +78,6 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertJsonStructure([]);
     }
 
-
     #[Test]
     public function show_behaves_as_expected(): void
     {
@@ -88,14 +89,13 @@ final class TrainingSessionControllerTest extends TestCase
         $response->assertJsonStructure([]);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\Api\TrainingSessionController::class,
+            TrainingSessionController::class,
             'update',
-            \App\Http\Requests\Api\TrainingSessionUpdateRequest::class
+            TrainingSessionUpdateRequest::class
         );
     }
 
@@ -131,7 +131,6 @@ final class TrainingSessionControllerTest extends TestCase
         $this->assertEquals($ends_at, $trainingSession->ends_at);
         $this->assertEquals($capacity, $trainingSession->capacity);
     }
-
 
     #[Test]
     public function destroy_deletes_and_responds_with(): void

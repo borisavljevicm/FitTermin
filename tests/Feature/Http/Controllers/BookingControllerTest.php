@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\BookingController;
+use App\Http\Requests\BookingStoreRequest;
+use App\Http\Requests\BookingUpdateRequest;
 use App\Models\Booking;
 use App\Models\TrainingSession;
 use App\Models\User;
@@ -12,7 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\BookingController
+ * @see BookingController
  */
 final class BookingControllerTest extends TestCase
 {
@@ -30,7 +33,6 @@ final class BookingControllerTest extends TestCase
         $response->assertViewHas('bookings', $bookings);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -40,14 +42,13 @@ final class BookingControllerTest extends TestCase
         $response->assertViewIs('booking.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\BookingController::class,
+            BookingController::class,
             'store',
-            \App\Http\Requests\BookingStoreRequest::class
+            BookingStoreRequest::class
         );
     }
 
@@ -76,7 +77,6 @@ final class BookingControllerTest extends TestCase
         $response->assertSessionHas('booking.id', $booking->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -88,7 +88,6 @@ final class BookingControllerTest extends TestCase
         $response->assertViewIs('booking.show');
         $response->assertViewHas('booking', $booking);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -102,14 +101,13 @@ final class BookingControllerTest extends TestCase
         $response->assertViewHas('booking', $booking);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\BookingController::class,
+            BookingController::class,
             'update',
-            \App\Http\Requests\BookingUpdateRequest::class
+            BookingUpdateRequest::class
         );
     }
 
@@ -136,7 +134,6 @@ final class BookingControllerTest extends TestCase
         $this->assertEquals($training_session->id, $booking->training_session_id);
         $this->assertEquals($status, $booking->status);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void

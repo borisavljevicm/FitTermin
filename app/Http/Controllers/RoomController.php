@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RoomStoreRequest;
 use App\Http\Requests\RoomUpdateRequest;
 use App\Models\Room;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class RoomController extends Controller
 {

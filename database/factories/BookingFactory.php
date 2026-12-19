@@ -16,7 +16,7 @@ class BookingFactory extends Factory
         return [
             'user_id' => User::factory(),
             'training_session_id' => TrainingSession::factory(),
-            'status' => fake()->randomElement(["active","cancelled","attended","no_show"]),
+            'status' => fake()->randomElement(['active', 'cancelled', 'attended', 'no_show']),
             'cancelled_at' => fake()->dateTime(),
         ];
     }
