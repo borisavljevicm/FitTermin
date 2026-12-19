@@ -17,7 +17,13 @@ class ScreensTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected bool $seed = true;
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Demo podaci iz DatabaseSeeder-a (korisnici, sale, termini, rezervacije)
+        $this->seed();
+    }
 
     public function test_member_screens_render(): void
     {
