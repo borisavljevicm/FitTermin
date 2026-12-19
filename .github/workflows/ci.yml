@@ -1,11 +1,13 @@
 # Kontinuirana integracija: provera stila koda (Pint) i automatizovani testovi (PHPUnit).
-# Pokreće se pri svakom push-u na BILO KOJU granu i pri svakom pull request-u.
+# Pokreće se pri svakom push-u na BILO KOJU granu i pri svakom pull request-u,
+# a može se pokrenuti i ručno sa kartice Actions (dugme "Run workflow").
 name: CI
 
 on:
   push:
     branches: ['**']
   pull_request:
+  workflow_dispatch:
 
 jobs:
   pint:
