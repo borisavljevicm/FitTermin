@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Room;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class TrainingSessionStoreRequest extends FormRequest
 {
@@ -22,10 +26,32 @@ class TrainingSessionStoreRequest extends FormRequest
         return [
             'training_type_id' => ['required', 'integer', 'exists:training_types,id'],
             'room_id' => ['required', 'integer', 'exists:rooms,id'],
-            'trainer_id' => ['required', 'integer', 'exists:users,id'],
-            'starts_at' => ['required'],
-            'ends_at' => ['required'],
-            'capacity' => ['required', 'integer', 'gt:0'],
+            // Trener mora postojati i imati ulogu "trainer".
+            'trainer_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', User::ROLE_TRAINER)],
+            // Novi termin mora početi u budućnosti.
+            'starts_at' => ['required', 'date', 'after:now'],
+            // R6: kraj mora biti posle početka.
+            'ends_at' => ['required', 'date', 'after:starts_at'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:65535'],
+        ];
+    }
+
+    /**
+     * R6: kapacitet termina ne sme biti veći od kapaciteta sale.
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                $room = Room::find($this->input('room_id'));
+
+                if ($room && (int) $this->input('capacity') > $room->capacity) {
+                    $validator->errors()->add(
+                        'capacity',
+                        "Kapacitet termina ne može biti veći od kapaciteta sale ({$room->capacity})."
+                    );
+                }
+            },
         ];
     }
 }

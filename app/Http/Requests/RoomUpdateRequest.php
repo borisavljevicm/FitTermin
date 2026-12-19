@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RoomUpdateRequest extends FormRequest
 {
@@ -20,8 +21,8 @@ class RoomUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100', 'unique:rooms,name'],
-            'capacity' => ['required', 'integer', 'gt:0'],
+            'name' => ['required', 'string', 'max:100', Rule::unique('rooms', 'name')->ignore($this->route('room'))],
+            'capacity' => ['required', 'integer', 'min:1', 'max:65535'],
             'description' => ['nullable', 'string'],
         ];
     }

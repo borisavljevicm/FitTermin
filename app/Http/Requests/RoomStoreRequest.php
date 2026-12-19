@@ -21,7 +21,7 @@ class RoomStoreRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100', 'unique:rooms,name'],
-            'capacity' => ['required', 'integer', 'gt:0'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:65535'],
             'description' => ['nullable', 'string'],
         ];
     }

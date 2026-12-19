@@ -15,15 +15,12 @@ class BookingStoreRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Član bira samo termin; korisnik i status se postavljaju u kontroleru.
      */
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'exists:users,id'],
             'training_session_id' => ['required', 'integer', 'exists:training_sessions,id'],
-            'status' => ['required', 'in:active,cancelled,attended,no_show'],
-            'cancelled_at' => ['nullable'],
         ];
     }
 }
