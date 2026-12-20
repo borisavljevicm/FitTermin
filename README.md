@@ -52,7 +52,12 @@ U `.env` fajlu su već podešeni naziv aplikacije, srpski jezik (`APP_LOCALE=sr`
 php artisan migrate --seed
 ```
 
-Ako fajl `database/database.sqlite` ne postoji, Laravel pita da li da ga napravi – odgovorite `yes`.
+Prazan fajl baze `database/database.sqlite` automatski pravi `composer install` (korak 3).
+Ako ga ipak nema, napravite ga ovom komandom (radi u PowerShell-u, cmd-u i bash-u), pa ponovite migraciju:
+
+```bash
+php -r "touch('database/database.sqlite');"
+```
 
 ### Varijanta B – MySQL / MariaDB (XAMPP)
 
