@@ -153,31 +153,38 @@ a pri kreiranju `starts_at` mora biti u budućnosti.
 
 ### Primeri (`curl`)
 
-> U **Windows PowerShell-u** kucajte `curl.exe` umesto `curl` (jer je `curl` tamo alias za drugu komandu).
-> JSON telo je najlakše sačuvati u fajl i poslati sa `--data-binary "@telo.json"`.
+Komande se kucaju u drugom terminalu (u prvom radi `php artisan serve`), iz foldera projekta.
+Napisane su tako da rade isto u Windows PowerShell-u, cmd-u i bash-u:
+
+- `curl.exe` – u PowerShell-u je `curl` alias za drugu komandu, pa se piše `curl.exe` (u bash-u može i samo `curl`);
+- JSON telo za POST i PUT je u fajlovima u folderu `api-examples/` i šalje se opcijom `--data-binary "@putanja"`,
+  jer PowerShell ume da pokvari navodnike u JSON-u napisanom direktno u komandi.
 
 ```bash
-# Kolekcija
-curl -i http://127.0.0.1:8000/api/training-sessions
+# Kolekcija (200)
+curl.exe -i http://127.0.0.1:8000/api/training-sessions
 
-# Jedan termin
-curl -i http://127.0.0.1:8000/api/training-sessions/1
+# Jedan termin (200; nepostojeći id daje 404)
+curl.exe -i http://127.0.0.1:8000/api/training-sessions/1
 
-# Kreiranje
-curl -i -X POST http://127.0.0.1:8000/api/training-sessions \
-  -H "Content-Type: application/json" -H "Accept: application/json" \
-  -d '{"training_type_id":1,"room_id":2,"trainer_id":1,"starts_at":"2027-01-15 18:00","ends_at":"2027-01-15 19:00","capacity":12}'
+# Kreiranje (201) – telo: api-examples/novi-termin.json
+curl.exe -i -X POST http://127.0.0.1:8000/api/training-sessions -H "Content-Type: application/json" -H "Accept: application/json" --data-binary "@api-examples/novi-termin.json"
 
-# Izmena
-curl -i -X PUT http://127.0.0.1:8000/api/training-sessions/39 \
-  -H "Content-Type: application/json" -H "Accept: application/json" \
-  -d '{"training_type_id":1,"room_id":2,"trainer_id":1,"starts_at":"2027-01-15 18:00","ends_at":"2027-01-15 19:30","capacity":14}'
+# Izmena (200) – posle migrate:fresh --seed novi termin dobija id 39
+curl.exe -i -X PUT http://127.0.0.1:8000/api/training-sessions/39 -H "Content-Type: application/json" -H "Accept: application/json" --data-binary "@api-examples/izmena-termina.json"
 
-# Brisanje
-curl -i -X DELETE http://127.0.0.1:8000/api/training-sessions/39
+# Brisanje (204)
+curl.exe -i -X DELETE http://127.0.0.1:8000/api/training-sessions/39
+
+# Greška validacije (422) – prazno telo
+curl.exe -i -X POST http://127.0.0.1:8000/api/training-sessions -H "Accept: application/json"
 ```
 
-Primer odgovora (`GET /api/training-sessions/1`, status `200 OK`):
+Opcija `-i` prikazuje i statusni red odgovora (npr. `HTTP/1.1 201 Created`), a ispod njega JSON.
+Kolekcija se može otvoriti i u pregledaču: http://127.0.0.1:8000/api/training-sessions
+
+Primer odgovora (`GET /api/training-sessions/1`, status `200 OK`; ovde je formatiran radi čitljivosti –
+curl ga prikazuje u jednom redu, a slova kao „ć" kao `\u0107`, što je ispravan JSON zapis):
 
 ```json
 {
@@ -228,11 +235,14 @@ Primer greške validacije – POST sa praznim telom `{}` (`422 Unprocessable Con
 | `resources/views` | Blade pogledi (Breeze + ekrani aplikacije) |
 | `lang/sr`, `lang/sr.json` | prevod interfejsa na srpski |
 | `tests/Unit`, `tests/Feature` | automatizovani testovi |
+| `api-examples/` | JSON tela za primere API poziva (POST, PUT) |
 | `.github/workflows/ci.yml` | GitHub Actions (Pint + testovi) |
 
 ## 12. Kontinuirana integracija
 
-Workflow `.github/workflows/ci.yml` se pokreće pri svakom `push`-u na **bilo koju granu** i pri svakom `pull request`-u.
+Workflow `.github/workflows/ci.yml` se pokreće pri svakom `push`-u na **bilo koju granu** i pri svakom `pull request`-u,
+a može se pokrenuti i ručno: GitHub → kartica **Actions** → **CI** → **Run workflow**.
+Rezultat se vidi na kartici Actions (zelena kvačica – uspeh, crveni krstić – neuspeh; klikom na job vidi se koji korak je pao).
 Ima dva posla (job-a): **Pint** (`vendor/bin/pint --test`) i **PHPUnit** (`php artisan test`).
 Ako stil koda nije ispravan ili neki test padne, odgovarajući job i ceo workflow dobijaju status „failed".
 
