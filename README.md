@@ -152,9 +152,9 @@ Odgovori su uvek u JSON formatu (i greške, čak i bez zaglavlja `Accept`).
 | PUT / PATCH | `/api/training-sessions/{id}` | 200 | 404, 422 |
 | DELETE | `/api/training-sessions/{id}` | 204 (prazno telo) | 404 |
 
-Pravila validacije (POST i PUT/PATCH šalju sva polja): `trainer_id` mora biti korisnik sa ulogom trener,
-`ends_at` mora biti posle `starts_at`, kapacitet termina ne sme biti veći od kapaciteta sale,
-a pri kreiranju `starts_at` mora biti u budućnosti.
+POST i PUT šalju sva polja termina, a PATCH samo polja koja se menjaju (ostala ostaju ista).
+Pravila validacije: `trainer_id` mora biti korisnik sa ulogom trener, `ends_at` mora biti posle `starts_at`,
+kapacitet termina ne sme biti veći od kapaciteta sale, a pri kreiranju `starts_at` mora biti u budućnosti.
 
 ### Primeri (`curl`)
 
@@ -162,21 +162,27 @@ Komande se kucaju u drugom terminalu (u prvom radi `php artisan serve`), iz fold
 Napisane su tako da rade isto u Windows PowerShell-u, cmd-u i bash-u:
 
 - `curl.exe` – u PowerShell-u je `curl` alias za drugu komandu, pa se piše `curl.exe` (u bash-u može i samo `curl`);
-- JSON telo za POST i PUT je u fajlovima u folderu `api-examples/` i šalje se opcijom `--data-binary "@putanja"`,
+- JSON telo za POST, PUT i PATCH je u fajlovima u folderu `api-examples/` i šalje se opcijom `--data-binary "@putanja"`,
   jer PowerShell ume da pokvari navodnike u JSON-u napisanom direktno u komandi.
 
 ```bash
 # Kolekcija (200)
 curl.exe -i http://127.0.0.1:8000/api/training-sessions
 
-# Jedan termin (200; nepostojeći id daje 404)
+# Jedan termin (200)
 curl.exe -i http://127.0.0.1:8000/api/training-sessions/1
 
-# Kreiranje (201) – telo: api-examples/novi-termin.json
+# Nepostojeći termin (404)
+curl.exe -i http://127.0.0.1:8000/api/training-sessions/9999
+
+# Kreiranje (201) – telo: api-examples/novi-termin.json; posle migrate:fresh --seed novi termin dobija id 39
 curl.exe -i -X POST http://127.0.0.1:8000/api/training-sessions -H "Content-Type: application/json" -H "Accept: application/json" --data-binary "@api-examples/novi-termin.json"
 
-# Izmena (200) – posle migrate:fresh --seed novi termin dobija id 39
+# Izmena svih polja (200) – telo: api-examples/izmena-termina.json
 curl.exe -i -X PUT http://127.0.0.1:8000/api/training-sessions/39 -H "Content-Type: application/json" -H "Accept: application/json" --data-binary "@api-examples/izmena-termina.json"
+
+# Izmena samo kapaciteta (200) – telo: api-examples/izmena-kapaciteta.json
+curl.exe -i -X PATCH http://127.0.0.1:8000/api/training-sessions/39 -H "Content-Type: application/json" -H "Accept: application/json" --data-binary "@api-examples/izmena-kapaciteta.json"
 
 # Brisanje (204)
 curl.exe -i -X DELETE http://127.0.0.1:8000/api/training-sessions/39
@@ -186,6 +192,18 @@ curl.exe -i -X POST http://127.0.0.1:8000/api/training-sessions -H "Accept: appl
 ```
 
 Opcija `-i` prikazuje i statusni red odgovora (npr. `HTTP/1.1 201 Created`), a ispod njega JSON.
+
+Kojim zahtevima su dobijeni statusi (provereno posle `php artisan migrate:fresh --seed`, komandama iznad):
+
+| Status | Zahtev |
+|---|---|
+| 201 Created | `POST /api/training-sessions` sa telom `api-examples/novi-termin.json` |
+| 204 No Content | `DELETE /api/training-sessions/39` |
+| 404 Not Found | `GET /api/training-sessions/9999`, kao i `DELETE /api/training-sessions/39` ponovljen posle brisanja |
+| 422 Unprocessable Content | `POST /api/training-sessions` sa praznim telom |
+
+Isti zahtevi mogu da se pošalju i iz Thunder Client-a (VS Code) ili Postman-a: izabere se metoda, upiše URL,
+u kartici **Headers** doda `Accept: application/json`, a za POST, PUT i PATCH telo se upiše u kartici **Body → JSON**.
 Kolekcija se može otvoriti i u pregledaču: http://127.0.0.1:8000/api/training-sessions
 
 Primer odgovora (`GET /api/training-sessions/1`, status `200 OK`; ovde je formatiran radi čitljivosti –

@@ -113,6 +113,41 @@ class TrainingSessionApiTest extends TestCase
         $response->assertOk()->assertJsonPath('data.capacity', 12);
     }
 
+    public function test_patch_changes_only_sent_field(): void
+    {
+        // Arrange
+        $room = Room::factory()->create(['capacity' => 20]);
+        $session = TrainingSession::factory()->create(['room_id' => $room->id, 'capacity' => 10]);
+
+        // Act – šalje se samo kapacitet
+        $response = $this->patchJson("/api/training-sessions/{$session->id}", ['capacity' => 8]);
+
+        // Assert
+        $response->assertOk()
+            ->assertJsonPath('data.capacity', 8)
+            ->assertJsonPath('data.room.id', $room->id);
+        $this->assertDatabaseHas('training_sessions', [
+            'id' => $session->id,
+            'capacity' => 8,
+            'room_id' => $room->id,
+            'trainer_id' => $session->trainer_id,
+        ]);
+    }
+
+    public function test_patch_returns_422_when_capacity_exceeds_room(): void
+    {
+        // Arrange
+        $room = Room::factory()->create(['capacity' => 12]);
+        $session = TrainingSession::factory()->create(['room_id' => $room->id, 'capacity' => 10]);
+
+        // Act – kapacitet veći od kapaciteta sale (R6)
+        $response = $this->patchJson("/api/training-sessions/{$session->id}", ['capacity' => 13]);
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['capacity']);
+        $this->assertDatabaseHas('training_sessions', ['id' => $session->id, 'capacity' => 10]);
+    }
+
     public function test_destroy_deletes_session_and_its_bookings(): void
     {
         // Arrange
