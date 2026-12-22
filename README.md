@@ -5,7 +5,7 @@
 Treneri upravljaju salama, tipovima treninga i terminima i evidentiraju prisustvo.
 Aplikacija ima i javni REST API za termine.
 
-Projekat iz predmeta „Uvod u softversko inženjerstvo", Laravel 12 + Breeze (Blade) + Blueprint.
+Projekat iz predmeta „Uvod u softversko inženjerstvo", Laravel 13 + Breeze (Blade) + Blueprint.
 
 ---
 
@@ -13,13 +13,15 @@ Projekat iz predmeta „Uvod u softversko inženjerstvo", Laravel 12 + Breeze (B
 
 | Alat | Verzija |
 |---|---|
-| PHP | 8.2 ili noviji (testirano na 8.2 u CI-ju i 8.4 lokalno), sa ekstenzijama `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip` (za MySQL još i `pdo_mysql`) |
+| PHP | 8.3 ili noviji (Laravel 13); testirano na PHP 8.4 (XAMPP 8.4 i CI) |
 | Composer | 2.x |
 | Node.js + npm | Node 20 ili noviji |
 | Git | bilo koja novija verzija |
 | Baza | SQLite (podrazumevano, ne treba server) **ili** MySQL/MariaDB (npr. iz XAMPP-a) |
 
-Ekstenzije proverite komandom `php -m`. Ako neka nedostaje, uključite je u `php.ini` (ukloniti `;` ispred `extension=...`).
+Potrebne PHP ekstenzije: `mbstring`, `openssl`, `fileinfo`, `curl`, `pdo_mysql` (MariaDB/MySQL) i `pdo_sqlite` (testovi).
+U XAMPP-u 8.4 su sve već uključene. Proverite ih komandom `php -m`; ako neka nedostaje, uključite je u `php.ini`
+(ukloniti `;` ispred `extension=...`).
 
 ## 2. Preuzimanje projekta
 
