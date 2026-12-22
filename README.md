@@ -124,20 +124,27 @@ Pre prvog pokretanja treba izvršiti `npm run build` (pogledi koriste Vite manif
 |---|---|
 | `php artisan test` | svi testovi |
 | `php artisan test --testsuite=Unit` | samo unit testovi |
-| `php artisan test tests/Feature/BookingTest.php` | jedan test fajl |
+| `php artisan test tests/Feature/Http/Controllers/BookingControllerTest.php` | jedan test fajl |
 | `php artisan test --filter=test_member_cannot_book_full_session` | jedan test metod |
 | `vendor/bin/pint --test` | provera stila koda (bez izmena) |
 | `vendor/bin/pint` | automatsko ispravljanje stila |
 
 Na Windows-u: `vendor\bin\pint --test`.
 
-Najvažniji testovi:
-- `tests/Unit/BookingRulesTest.php` – poslovna pravila (slobodna mesta, rok za otkazivanje, prisustvo);
-- `tests/Feature/BookingTest.php` – UC1 rezervacija (referentni slučaj upotrebe) sa svim alternativnim tokovima;
-- `tests/Feature/CancelBookingTest.php` – UC2 otkazivanje;
-- `tests/Feature/AttendanceTest.php` – UC3 evidentiranje prisustva;
-- `tests/Feature/Api/TrainingSessionApiTest.php` – REST API;
-- `tests/Feature/AccessControlTest.php`, `tests/Feature/ScreensTest.php` – prava pristupa i prikaz ekrana.
+Putanja test fajla prati putanju klase koju testira (npr. `app/Http/Controllers/BookingController.php` →
+`tests/Feature/Http/Controllers/BookingControllerTest.php`). Najvažniji testovi:
+
+| Test fajl | Šta proverava |
+|---|---|
+| `tests/Unit/Services/BookingRulesTest.php` | poslovna pravila iz `app/Services/BookingRules.php` (slobodna mesta, rok za otkazivanje, prisustvo) |
+| `tests/Feature/Http/Controllers/BookingControllerTest.php` | UC1 rezervacija (referentni slučaj upotrebe) sa svim alternativnim tokovima, UC2 otkazivanje, UC3 evidentiranje prisustva, pregled rezervacija |
+| `tests/Feature/Http/Controllers/Api/TrainingSessionControllerTest.php` | REST API (GET, POST, PUT, PATCH, DELETE; statusi 200, 201, 204, 404, 422) |
+| `tests/Feature/Http/Controllers/TrainingSessionControllerTest.php` | raspored, detalji termina, prošli termini, forma za novi termin |
+| `tests/Feature/Http/Controllers/RoomControllerTest.php`, `TrainingTypeControllerTest.php` | upravljanje salama i tipovima treninga |
+| `tests/Feature/Http/Middleware/EnsureUserHasRoleTest.php` | član ne može da otvori rute za trenera (403) |
+| `tests/Feature/Auth/RegistrationTest.php` | registracija (Breeze) i to da registracija ne može da postavi ulogu trenera |
+
+Testove `tests/Feature/Auth/*` i `tests/Feature/ProfileTest.php` napravio je Breeze i ostali su na svojim mestima.
 
 ## 10. REST API – `/api/training-sessions`
 

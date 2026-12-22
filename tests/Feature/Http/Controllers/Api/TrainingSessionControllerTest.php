@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Api;
+namespace Tests\Feature\Http\Controllers\Api;
 
 use App\Models\Booking;
 use App\Models\Room;
@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * REST API /api/training-sessions.
  */
-class TrainingSessionApiTest extends TestCase
+class TrainingSessionControllerTest extends TestCase
 {
     use RefreshDatabase;
 
