@@ -266,8 +266,14 @@ Primer greške validacije – POST sa praznim telom `{}` (`422 Unprocessable Con
 Workflow `.github/workflows/ci.yml` se pokreće pri svakom `push`-u na **bilo koju granu** i pri svakom `pull request`-u,
 a može se pokrenuti i ručno: GitHub → kartica **Actions** → **CI** → **Run workflow**.
 Rezultat se vidi na kartici Actions (zelena kvačica – uspeh, crveni krstić – neuspeh; klikom na job vidi se koji korak je pao).
-Ima dva posla (job-a): **Pint** (`vendor/bin/pint --test`) i **PHPUnit** (`php artisan test`).
-Ako stil koda nije ispravan ili neki test padne, odgovarajući job i ceo workflow dobijaju status „failed".
+Ima dva posla (job-a), sa istim nazivima kao u materijalu sa predmeta:
+
+- **Testovi** – PHP 8.4, `composer install`, `npm ci` i `npm run build`, priprema `.env` fajla, pa korak
+  **Pokretanje testova** (`php artisan test`);
+- **Provera stila koda (Pint)** – PHP 8.4, `composer install`, pa korak **Pint provera (bez izmene koda)**
+  (`vendor/bin/pint --test`).
+
+Ako neki test padne ili stil koda nije ispravan, odgovarajući posao i ceo workflow dobijaju status „failed".
 
 ## 13. Licenca
 

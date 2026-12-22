@@ -1,71 +1,74 @@
-# Kontinuirana integracija: provera stila koda (Pint) i automatizovani testovi (PHPUnit).
-# Pokreće se pri svakom push-u na BILO KOJU granu i pri svakom pull request-u,
-# a može se pokrenuti i ručno sa kartice Actions (dugme "Run workflow").
+# GitHub Actions workflow za Laravel projekat
+# Lokacija u projektu: .github/workflows/ci.yml
+#
+# Preuzet iz materijala sa predmeta (04-git/ci.yml). Razlike u odnosu na materijal:
+# - akcije actions/checkout i actions/setup-node su na verziji v7 (v4 koristi zastareli Node.js 20,
+#   pa GitHub prikazuje upozorenje);
+# - dodato je ručno pokretanje (workflow_dispatch, dugme "Run workflow" na kartici Actions).
+
 name: CI
 
 on:
   push:
-    branches: ['**']
+    branches:
+      - '**'          # sve grane, i one sa kosom crtom (npr. feature/login)
   pull_request:
   workflow_dispatch:
 
 jobs:
-  pint:
-    name: Provera stila koda (Pint)
+  testovi:
+    name: Testovi
     runs-on: ubuntu-latest
+
     steps:
       - name: Preuzimanje koda
         uses: actions/checkout@v7
 
-      - name: Instalacija PHP-a
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          tools: composer:v2
-          coverage: none
-
-      - name: Instalacija Composer zavisnosti
-        run: composer install --no-interaction --prefer-dist --no-progress
-
-      # --test: samo proverava stil, ne menja fajlove; greška obara korak i workflow
-      - name: Pint (režim provere)
-        run: vendor/bin/pint --test
-
-  tests:
-    name: Automatizovani testovi (PHPUnit)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Preuzimanje koda
-        uses: actions/checkout@v7
-
-      - name: Instalacija PHP-a
+      - name: Podesavanje PHP-a
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: mbstring, pdo_sqlite, sqlite3
-          tools: composer:v2
           coverage: none
 
-      - name: Instalacija Node.js-a
+      - name: Podesavanje Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
 
-      - name: Instalacija Composer zavisnosti
-        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Instalacija composer paketa
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Instalacija npm paketa i build frontenda
+        run: |
+          npm ci
+          npm run build
 
       - name: Priprema .env fajla
         run: |
           cp .env.example .env
           php artisan key:generate
 
-      # Pogledi koriste @vite, pa testovima treba izgrađen frontend (public/build/manifest.json)
-      - name: Build frontend resursa
-        run: |
-          npm ci
-          npm run build
-
-      # Testovi koriste SQLite bazu u memoriji (podešeno u phpunit.xml); neuspešan test obara workflow
       - name: Pokretanje testova
         run: php artisan test
+
+  pint:
+    name: Provera stila koda (Pint)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Preuzimanje koda
+        uses: actions/checkout@v7
+
+      - name: Podesavanje PHP-a
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Instalacija composer paketa
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Pint provera (bez izmene koda)
+        run: vendor/bin/pint --test
