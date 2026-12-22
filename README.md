@@ -17,7 +17,7 @@ Projekat iz predmeta „Uvod u softversko inženjerstvo", Laravel 13 + Breeze (B
 | Composer | 2.x |
 | Node.js + npm | Node 20 ili noviji |
 | Git | bilo koja novija verzija |
-| Baza | SQLite (podrazumevano, ne treba server) **ili** MySQL/MariaDB (npr. iz XAMPP-a) |
+| Baza | MariaDB iz XAMPP-a (podrazumevano; testirano na XAMPP 8.4 sa MariaDB 10.11); rezervna varijanta SQLite (ne traži server) |
 
 Potrebne PHP ekstenzije: `mbstring`, `openssl`, `fileinfo`, `curl`, `pdo_mysql` (MariaDB/MySQL) i `pdo_sqlite` (testovi).
 U XAMPP-u 8.4 su sve već uključene. Proverite ih komandom `php -m`; ako neka nedostaje, uključite je u `php.ini`
@@ -48,33 +48,31 @@ U `.env` fajlu su već podešeni naziv aplikacije, srpski jezik (`APP_LOCALE=sr`
 
 ## 5. Priprema baze i inicijalnih podataka
 
-### Varijanta A – SQLite (podrazumevano)
+### Varijanta A – MariaDB iz XAMPP-a (podrazumevano)
 
-```bash
-php artisan migrate --seed
-```
-
-Prazan fajl baze `database/database.sqlite` automatski pravi `composer install` (korak 3).
-Ako ga ipak nema, napravite ga ovom komandom (radi u PowerShell-u, cmd-u i bash-u), pa ponovite migraciju:
-
-```bash
-php -r "touch('database/database.sqlite');"
-```
-
-### Varijanta B – MySQL / MariaDB (XAMPP)
-
-1. Pokrenite MySQL (XAMPP Control Panel → MySQL → Start).
-2. Napravite praznu bazu `fittermin` (phpMyAdmin ili `CREATE DATABASE fittermin;`).
-3. U `.env` zakomentarišite `DB_CONNECTION=sqlite` i otkomentarišite MySQL linije:
+1. Pokrenite bazu: XAMPP Control Panel → **MySQL** → **Start** (Apache nije potreban).
+2. U `.env` su već podešeni podaci za XAMPP (iz `.env.example`):
    ```
-   DB_CONNECTION=mysql
+   DB_CONNECTION=mariadb
    DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_DATABASE=fittermin
    DB_USERNAME=root
    DB_PASSWORD=
    ```
-4. `php artisan migrate --seed`
+3. Napravite tabele i unesite demo podatke:
+   ```bash
+   php artisan migrate --seed
+   ```
+   Bazu `fittermin` ne morate da pravite unapred: pri prvom pokretanju Laravel javlja
+   `The database 'fittermin' does not exist` i pita `Would you like to create it?` – odgovorite **yes**.
+
+### Varijanta B – SQLite (rezervna, bez servera baze)
+
+Ako MySQL u XAMPP-u ne radi, u `.env` zakomentarišite (`#` na početku reda) svih šest `DB_` linija iz varijante A
+i otkomentarišite red `# DB_CONNECTION=sqlite` ispod njih, pa pokrenite `php artisan migrate --seed`.
+Prazan fajl baze `database/database.sqlite` automatski pravi `composer install` (korak 3);
+ako ga ipak nema, napravite ga komandom `php -r "touch('database/database.sqlite');"`.
 
 Bazu u bilo kom trenutku možete vratiti na početne demo podatke:
 
