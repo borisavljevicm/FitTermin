@@ -161,7 +161,10 @@ Odgovori su uvek u JSON formatu (i greške, čak i bez zaglavlja `Accept`).
 
 POST i PUT šalju sva polja termina, a PATCH samo polja koja se menjaju (ostala ostaju ista).
 Pravila validacije: `trainer_id` mora biti korisnik sa ulogom trener, `ends_at` mora biti posle `starts_at`,
-kapacitet termina ne sme biti veći od kapaciteta sale, a pri kreiranju `starts_at` mora biti u budućnosti.
+kapacitet termina ne sme biti veći od kapaciteta sale, a pri izmeni ni manji od broja zauzetih mesta;
+pri kreiranju `starts_at` mora biti u budućnosti.
+Vreme se šalje kao lokalno vreme (`Europe/Belgrade`), npr. `2027-12-15 18:00`. Ako ima oznaku vremenske zone
+(npr. `2027-12-15T17:00:00Z`), pretvara se u lokalno vreme.
 
 ### Primeri (`curl`)
 
