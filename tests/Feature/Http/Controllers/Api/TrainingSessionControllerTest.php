@@ -168,6 +168,29 @@ class TrainingSessionControllerTest extends TestCase
         $response->assertUnprocessable()->assertJsonValidationErrors(['room_id']);
     }
 
+    public function test_store_converts_time_with_timezone_to_local_time(): void
+    {
+        // Arrange – početak je poslat po UTC-u (oznaka Z)
+        $startsAtUtc = now('UTC')->addDays(10)->setTime(16, 0);
+        $payload = [
+            'training_type_id' => TrainingType::factory()->create()->id,
+            'room_id' => Room::factory()->create(['capacity' => 20])->id,
+            'trainer_id' => User::factory()->trainer()->create()->id,
+            'starts_at' => $startsAtUtc->format('Y-m-d\TH:i:s\Z'),
+            'ends_at' => $startsAtUtc->copy()->addHour()->format('Y-m-d\TH:i:s\Z'),
+            'capacity' => 10,
+        ];
+
+        // Act
+        $response = $this->postJson('/api/training-sessions', $payload);
+
+        // Assert – u bazi je isti trenutak, upisan po lokalnom vremenu (Europe/Belgrade)
+        $response->assertCreated();
+        $this->assertDatabaseHas('training_sessions', [
+            'starts_at' => $startsAtUtc->copy()->setTimezone('Europe/Belgrade')->format('Y-m-d H:i:s'),
+        ]);
+    }
+
     public function test_patch_returns_422_when_capacity_is_below_booked_count(): void
     {
         // Arrange – termin ima 5 zauzetih mesta

@@ -18,6 +18,9 @@ class TrainingSessionUpdateRequest extends WebTrainingSessionUpdateRequest
 
     protected function prepareForValidation(): void
     {
+        // Poslato vreme sa vremenskom zonom pretvara se u lokalno (roditeljska klasa).
+        parent::prepareForValidation();
+
         if (! $this->isMethod('PATCH')) {
             return;
         }
