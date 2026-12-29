@@ -43,6 +43,11 @@ class TrainingSessionStoreRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                // Ako sala ili kapacitet nisu ispravni, poruka već postoji i R6 se ne proverava.
+                if ($validator->errors()->hasAny(['room_id', 'capacity'])) {
+                    return;
+                }
+
                 $room = Room::find($this->input('room_id'));
 
                 if ($room && (int) $this->input('capacity') > $room->capacity) {
