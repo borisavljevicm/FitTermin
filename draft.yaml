@@ -23,7 +23,7 @@ models:
       hasMany: Booking
 
   Booking:
-    user_id: id foreign
+    user_id: id foreign onDelete:cascade
     training_session_id: id foreign onDelete:cascade
     status: enum:active,cancelled,attended,no_show default:active
     cancelled_at: timestamp nullable

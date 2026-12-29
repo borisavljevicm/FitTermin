@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -16,6 +17,24 @@ class TrainingSessionStoreRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Vreme sa oznakom vremenske zone (npr. "2027-06-10T16:00:00Z" iz API-ja) pretvara se
+     * u lokalno vreme aplikacije (Europe/Belgrade), jer se u bazi čuva lokalno vreme.
+     * Vreme bez oznake zone (npr. iz web forme) ostaje isto.
+     */
+    protected function prepareForValidation(): void
+    {
+        foreach (['starts_at', 'ends_at'] as $field) {
+            $timestamp = is_string($this->input($field)) ? strtotime($this->input($field)) : false;
+
+            if ($timestamp !== false) {
+                $this->merge([
+                    $field => Carbon::createFromTimestamp($timestamp, config('app.timezone'))->format('Y-m-d H:i:s'),
+                ]);
+            }
+        }
     }
 
     /**
@@ -43,6 +62,11 @@ class TrainingSessionStoreRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                // Ako sala ili kapacitet nisu ispravni, poruka već postoji i R6 se ne proverava.
+                if ($validator->errors()->hasAny(['room_id', 'capacity'])) {
+                    return;
+                }
+
                 $room = Room::find($this->input('room_id'));
 
                 if ($room && (int) $this->input('capacity') > $room->capacity) {

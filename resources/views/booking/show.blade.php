@@ -58,9 +58,12 @@
                     @endif
 
                     @if (Auth::user()->isTrainer())
-                        <a href="{{ route('bookings.edit', $booking) }}">
-                            <x-secondary-button type="button">Evidentiraj prisustvo</x-secondary-button>
-                        </a>
+                        {{-- R5: dugme se prikazuje samo za aktivnu rezervaciju na terminu koji je počeo --}}
+                        @if (\App\Services\BookingRules::canRecordAttendance($booking->status, $session->starts_at, $now))
+                            <a href="{{ route('bookings.edit', $booking) }}">
+                                <x-secondary-button type="button">Evidentiraj prisustvo</x-secondary-button>
+                            </a>
+                        @endif
                         <form method="POST" action="{{ route('bookings.destroy', $booking) }}"
                               onsubmit="return confirm('Obrisati ovaj zapis o rezervaciji?');">
                             @csrf

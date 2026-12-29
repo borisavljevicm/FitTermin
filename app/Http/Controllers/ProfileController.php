@@ -42,6 +42,9 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Trener ne briše sam svoj nalog (naloge trenera unosi i briše administrator).
+        abort_if($request->user()->isTrainer(), 403);
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);

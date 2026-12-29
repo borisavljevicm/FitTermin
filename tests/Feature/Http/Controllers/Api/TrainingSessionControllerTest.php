@@ -148,6 +148,63 @@ class TrainingSessionControllerTest extends TestCase
         $this->assertDatabaseHas('training_sessions', ['id' => $session->id, 'capacity' => 10]);
     }
 
+    public function test_store_returns_422_when_room_id_is_a_list(): void
+    {
+        // Arrange – room_id je poslat kao niz umesto broja
+        $room = Room::factory()->create(['capacity' => 20]);
+        $payload = [
+            'training_type_id' => TrainingType::factory()->create()->id,
+            'room_id' => [$room->id],
+            'trainer_id' => User::factory()->trainer()->create()->id,
+            'starts_at' => now()->addDay()->format('Y-m-d H:i:s'),
+            'ends_at' => now()->addDay()->addHour()->format('Y-m-d H:i:s'),
+            'capacity' => 10,
+        ];
+
+        // Act
+        $response = $this->postJson('/api/training-sessions', $payload);
+
+        // Assert – greška validacije (422), a ne greška servera (500)
+        $response->assertUnprocessable()->assertJsonValidationErrors(['room_id']);
+    }
+
+    public function test_store_converts_time_with_timezone_to_local_time(): void
+    {
+        // Arrange – početak je poslat po UTC-u (oznaka Z)
+        $startsAtUtc = now('UTC')->addDays(10)->setTime(16, 0);
+        $payload = [
+            'training_type_id' => TrainingType::factory()->create()->id,
+            'room_id' => Room::factory()->create(['capacity' => 20])->id,
+            'trainer_id' => User::factory()->trainer()->create()->id,
+            'starts_at' => $startsAtUtc->format('Y-m-d\TH:i:s\Z'),
+            'ends_at' => $startsAtUtc->copy()->addHour()->format('Y-m-d\TH:i:s\Z'),
+            'capacity' => 10,
+        ];
+
+        // Act
+        $response = $this->postJson('/api/training-sessions', $payload);
+
+        // Assert – u bazi je isti trenutak, upisan po lokalnom vremenu (Europe/Belgrade)
+        $response->assertCreated();
+        $this->assertDatabaseHas('training_sessions', [
+            'starts_at' => $startsAtUtc->copy()->setTimezone('Europe/Belgrade')->format('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function test_patch_returns_422_when_capacity_is_below_booked_count(): void
+    {
+        // Arrange – termin ima 5 zauzetih mesta
+        $session = TrainingSession::factory()->create(['capacity' => 10]);
+        Booking::factory()->count(5)->create(['training_session_id' => $session->id]);
+
+        // Act – kapacitet manji od broja zauzetih mesta
+        $response = $this->patchJson("/api/training-sessions/{$session->id}", ['capacity' => 4]);
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['capacity']);
+        $this->assertDatabaseHas('training_sessions', ['id' => $session->id, 'capacity' => 10]);
+    }
+
     public function test_destroy_deletes_session_and_its_bookings(): void
     {
         // Arrange

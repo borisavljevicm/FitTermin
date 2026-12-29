@@ -15,7 +15,8 @@ return new class extends Migration
 
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained();
+            // Brisanjem naloga člana brišu se i njegove rezervacije.
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('training_session_id')->constrained()->cascadeOnDelete();
             $table->enum('status', ['active', 'cancelled', 'attended', 'no_show'])->default('active');
             $table->timestamp('cancelled_at')->nullable();

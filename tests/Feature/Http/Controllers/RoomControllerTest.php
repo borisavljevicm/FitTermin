@@ -45,6 +45,24 @@ class RoomControllerTest extends TestCase
         $this->assertDatabaseHas('rooms', ['id' => $session->room_id]);
     }
 
+    public function test_room_capacity_cannot_be_lower_than_its_sessions_capacity(): void
+    {
+        // Arrange – sala kapaciteta 30 ima termin kapaciteta 10
+        $trainer = User::factory()->trainer()->create();
+        $session = TrainingSession::factory()->create(['capacity' => 10]);
+        $room = $session->room;
+
+        // Act – kapacitet sale se smanjuje na 5 (R6)
+        $response = $this->actingAs($trainer)->put(route('rooms.update', $room), [
+            'name' => $room->name,
+            'capacity' => 5,
+        ]);
+
+        // Assert
+        $response->assertSessionHasErrors('capacity');
+        $this->assertDatabaseHas('rooms', ['id' => $room->id, 'capacity' => 30]);
+    }
+
     public function test_trainer_room_screens_render(): void
     {
         // Arrange – demo podaci iz DatabaseSeeder-a
