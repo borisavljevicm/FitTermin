@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
+use App\Models\TrainingSession;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -95,5 +97,37 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    // Testovi ispod nisu iz Breeze-a: brisanje naloga u FitTermin-u
+
+    public function test_member_with_bookings_can_delete_account(): void
+    {
+        // Arrange
+        $member = User::factory()->create();
+        $booking = Booking::factory()->create(['user_id' => $member->id]);
+
+        // Act
+        $response = $this->actingAs($member)->delete('/profile', ['password' => 'password']);
+
+        // Assert
+        $response->assertRedirect('/');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['id' => $member->id]);
+        $this->assertDatabaseMissing('bookings', ['id' => $booking->id]);
+    }
+
+    public function test_trainer_cannot_delete_own_account(): void
+    {
+        // Arrange
+        $trainer = User::factory()->trainer()->create();
+        TrainingSession::factory()->create(['trainer_id' => $trainer->id]);
+
+        // Act
+        $response = $this->actingAs($trainer)->delete('/profile', ['password' => 'password']);
+
+        // Assert
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', ['id' => $trainer->id]);
     }
 }
